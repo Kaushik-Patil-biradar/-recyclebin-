@@ -19,6 +19,7 @@ describe('Recycle Bin Controller', () => {
       purgeItem: jest.fn().mockResolvedValue({ id: 1 }),
       restoreMany: jest.fn().mockResolvedValue({ success: true, count: 2, restored: [1, 2], errors: [] }),
       purgeMany: jest.fn().mockResolvedValue({ success: true, count: 2 }),
+      emptyBin: jest.fn().mockResolvedValue({ success: true, count: 5 }),
     };
 
     mockStrapi = {
@@ -229,6 +230,65 @@ describe('Recycle Bin Controller', () => {
       await controller.bulkPurge(ctx);
 
       expect(ctx.badRequest).toHaveBeenCalledWith('Invalid or missing item IDs array');
+    });
+  });
+
+  describe('contentTypes', () => {
+    it('should return deduplicated sorted content types with display names', async () => {
+      mockDbQuery.findMany.mockResolvedValue([
+        { entityUid: 'api::note.note' },
+        { entityUid: 'api::article.article' },
+        { entityUid: 'api::note.note' },
+      ]);
+      mockStrapi.contentType = jest.fn((uid: string) => {
+        if (uid === 'api::article.article') return { info: { displayName: 'Article' } };
+        return null;
+      });
+
+      const ctx: any = {};
+      await controller.contentTypes(ctx);
+
+      expect(mockDbQuery.findMany).toHaveBeenCalledWith({ select: ['entityUid'] });
+      expect(ctx.body).toEqual({
+        data: [
+          { uid: 'api::article.article', displayName: 'Article' },
+          { uid: 'api::note.note', displayName: 'api::note.note' },
+        ],
+      });
+    });
+  });
+
+  describe('stats', () => {
+    it('should return recycle bin metrics and retentionDays', async () => {
+      mockStrapi.config = { get: jest.fn().mockReturnValue({ retentionDays: 14 }) };
+      mockDbQuery.count.mockResolvedValueOnce(8).mockResolvedValueOnce(2);
+      mockDbQuery.findMany.mockResolvedValue([
+        { entityUid: 'api::article.article' },
+        { entityUid: 'api::note.note' },
+        { entityUid: 'api::article.article' },
+      ]);
+
+      const ctx: any = {};
+      await controller.stats(ctx);
+
+      expect(ctx.body).toEqual({
+        data: {
+          total: 8,
+          expiringSoon: 2,
+          contentTypesCount: 2,
+          retentionDays: 14,
+        },
+      });
+    });
+  });
+
+  describe('empty', () => {
+    it('should call emptyBin and return result', async () => {
+      const ctx: any = {};
+      await controller.empty(ctx);
+
+      expect(mockRestoreService.emptyBin).toHaveBeenCalled();
+      expect(ctx.body).toEqual({ data: { success: true, count: 5 } });
     });
   });
 });

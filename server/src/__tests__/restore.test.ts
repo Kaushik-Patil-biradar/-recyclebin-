@@ -182,4 +182,15 @@ describe('Restore Service', () => {
       expect(result).toEqual({ success: true, count: 0 });
     });
   });
+
+  describe('emptyBin', () => {
+    it('should delete all items in recycle bin', async () => {
+      mockDbQuery.deleteMany.mockResolvedValue({ count: 4 });
+
+      const result = await restoreService.emptyBin();
+
+      expect(mockDbQuery.deleteMany).toHaveBeenCalledWith({ where: {} });
+      expect(result).toEqual({ success: true, count: 4 });
+    });
+  });
 });

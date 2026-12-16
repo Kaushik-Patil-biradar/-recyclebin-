@@ -80,4 +80,12 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
 
     return { success: true, count: ids.length };
   },
+
+  async emptyBin() {
+    const result = await strapi.db.query('plugin::recycle-bin.recycle-bin-item').deleteMany({
+      where: {},
+    });
+
+    return { success: true, count: result?.count ?? 0 };
+  },
 });

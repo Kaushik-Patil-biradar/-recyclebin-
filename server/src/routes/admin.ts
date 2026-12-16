@@ -8,6 +8,24 @@ export default {
       config: { policies: ['admin::isAuthenticatedAdmin'] },
     },
     {
+      method: 'GET',
+      path: '/content-types',
+      handler: 'recycleBin.contentTypes',
+      config: { policies: ['admin::isAuthenticatedAdmin'] },
+    },
+    {
+      method: 'GET',
+      path: '/stats',
+      handler: 'recycleBin.stats',
+      config: { policies: ['admin::isAuthenticatedAdmin'] },
+    },
+    {
+      method: 'POST',
+      path: '/items/empty',
+      handler: 'recycleBin.empty',
+      config: { policies: ['admin::isAuthenticatedAdmin'] },
+    },
+    {
       method: 'POST',
       path: '/items/bulk-restore',
       handler: 'recycleBin.bulkRestore',
