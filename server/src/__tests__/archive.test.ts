@@ -112,4 +112,42 @@ describe('Archive Service', () => {
 
     expect(mockStrapi.db.query).not.toHaveBeenCalled();
   });
+
+  it('should strip createdBy, updatedBy, and sensitive credential fields from captured payload', async () => {
+    const mockFindMany = jest.fn().mockResolvedValue([
+      {
+        id: 15,
+        documentId: 'doc-secret',
+        title: 'Secret Post',
+        createdBy: {
+          id: 1,
+          email: 'admin@example.com',
+          password: '$2a$10$hashedpassword',
+          resetPasswordToken: 'tok_123',
+        },
+        updatedBy: {
+          id: 1,
+          password: '$2a$10$hashedpassword',
+        },
+        author: {
+          id: 2,
+          name: 'Jane',
+          password: 'user-hash',
+          registrationToken: 'reg_123',
+        },
+      },
+    ]);
+    mockStrapi.documents.mockReturnValue({ findMany: mockFindMany });
+
+    await archiveService.capture('api::article.article', 'doc-secret');
+
+    const createMock = mockStrapi.db.query().create;
+    const savedPayload = createMock.mock.calls[0][0].data.payload[0];
+
+    expect(savedPayload.createdBy).toBeUndefined();
+    expect(savedPayload.updatedBy).toBeUndefined();
+    expect(savedPayload.author).toEqual({ id: 2, name: 'Jane' });
+    expect(savedPayload.author.password).toBeUndefined();
+    expect(savedPayload.author.registrationToken).toBeUndefined();
+  });
 });

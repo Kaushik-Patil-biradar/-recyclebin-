@@ -101,6 +101,42 @@ describe('Recycle Bin Controller', () => {
         })
       );
     });
+
+    it('should sanitize createdBy, password hashes, and sensitive fields from returned items', async () => {
+      mockDbQuery.findMany.mockResolvedValue([
+        {
+          id: 1,
+          title: 'Article 1',
+          entityUid: 'api::article.article',
+          payload: [
+            {
+              title: 'Article 1',
+              createdBy: { id: 1, email: 'admin@test.com', password: '$2a$10$hash' },
+              updatedBy: { id: 1, password: '$2a$10$hash' },
+            },
+          ],
+          deletedBy: {
+            id: 1,
+            firstname: 'Kaushik',
+            lastname: 'Patil',
+            email: 'admin@test.com',
+            password: '$2a$10$hash',
+            resetPasswordToken: 'secret',
+          },
+        },
+      ]);
+
+      const ctx: any = { query: {} };
+      await controller.find(ctx);
+
+      expect(ctx.body.data[0].payload[0]).toEqual({ title: 'Article 1' });
+      expect(ctx.body.data[0].deletedBy).toEqual({
+        id: 1,
+        firstname: 'Kaushik',
+        lastname: 'Patil',
+        email: 'admin@test.com',
+      });
+    });
   });
 
   describe('restore', () => {

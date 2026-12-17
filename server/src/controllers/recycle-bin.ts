@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { sanitizeAdminUser, sanitizeSnapshot } from '../utils/sanitize';
 
 export default ({ strapi }: { strapi: Core.Strapi }) => ({
   async find(ctx: any) {
@@ -35,8 +36,14 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
       strapi.db.query('plugin::recycle-bin.recycle-bin-item').count({ where }),
     ]);
 
+    const sanitizedItems = (items || []).map((item: any) => ({
+      ...item,
+      payload: item?.payload ? sanitizeSnapshot(item.payload) : item?.payload,
+      deletedBy: item?.deletedBy ? sanitizeAdminUser(item.deletedBy) : item?.deletedBy,
+    }));
+
     ctx.body = {
-      data: items,
+      data: sanitizedItems,
       meta: {
         pagination: {
           page: pageNum,

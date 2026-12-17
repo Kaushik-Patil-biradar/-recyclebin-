@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { sanitizeSnapshot } from '../utils/sanitize';
 
 export default ({ strapi }: { strapi: Core.Strapi }) => ({
   async capture(uid: string, documentId: string, userContext?: any) {
@@ -20,7 +21,8 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
 
     if (!entries || entries.length === 0) return;
 
-    const mainEntry = entries[0];
+    const sanitizedEntries = sanitizeSnapshot(entries);
+    const mainEntry = sanitizedEntries[0];
     const title =
       mainEntry.title ||
       mainEntry.name ||
@@ -33,7 +35,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
         entityUid: uid,
         recordDocumentId: documentId,
         title,
-        payload: entries,
+        payload: sanitizedEntries,
         deletedBy: userContext?.id || null,
         deletedAt: new Date(),
       },

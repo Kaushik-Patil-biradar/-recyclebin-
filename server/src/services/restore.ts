@@ -21,6 +21,8 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
       delete sanitizedData.createdAt;
       delete sanitizedData.updatedAt;
       delete sanitizedData.publishedAt;
+      delete sanitizedData.createdBy;
+      delete sanitizedData.updatedBy;
 
       const createParams: any = {
         data: sanitizedData,
