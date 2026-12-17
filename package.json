@@ -1,8 +1,8 @@
 {
   "name": "strapi-plugin-recycle-bin",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Safely intercept content deletions in Strapi 5 with a soft-delete recycle bin",
-  "_comment": "v1.0.6: added pagination, content-type filters, dashboard metrics, and snapshot preview modal",
+  "_comment": "v1.0.7:sanitize admin audit relations and credentials in recycle bin snapshots",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kaushik-Patil-biradar/-recyclebin-.git"
